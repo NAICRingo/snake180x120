@@ -1,0 +1,11 @@
+# 本地成绩
+snake.scores
+
+# 构建产物
+bin/
+obj/
+publish/
+*.pdb
+
+# VS 用户文件
+*.user
