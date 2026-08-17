@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta http-equiv="X-UA-Compatible" content="IE=9"><meta charset="utf-8"><title>Snake Show</title>
+<HTA:APPLICATION ID="app" APPLICATIONNAME="Snake Show" BORDER="none" CAPTION="no"
+  MAXIMIZEBUTTON="no" MINIMIZEBUTTON="no" SYSMENU="no" SCROLL="no" SINGLEINSTANCE="yes" />
+<style>html,body{margin:0;width:548px;height:368px;overflow:hidden;background:#000}body{padding:4px;box-sizing:border-box}canvas{display:block}</style>
+</head><body><canvas id="c" width="540" height="360"></canvas><script>
+window.resizeTo(548,368);window.moveTo((screen.availWidth-548)/2,(screen.availHeight-368)/2);
+var c=document.getElementById('c'),x=c.getContext('2d'),S=18,W=30,H=20,snake,dir,next,food,bonus=[],paused=false,full=false,spd=35,wspd=35,theme=0,tm=0,flash=0,part=[];
+function hsl(h,s,l){s/=100;l/=100;function f(n){var k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))}return 'rgb('+f(0)+','+f(8)+','+f(4)+')'}
+function makeFood(){var p,t=0;do{p={x:Math.random()*W|0,y:Math.random()*H|0};t++}while(snake.some(function(s){return s.x==p.x&&s.y==p.y})&&t<10000);return t>=10000?null:p}
+function burst(cx,cy,col){for(var i=0;i<12;i++)part.push({x:cx,y:cy,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:18,col:col})}
+function reset(){theme=Math.random()*360|0;snake=[{x:15,y:10},{x:14,y:10},{x:13,y:10}];dir=next={x:1,y:0};full=false;flash=0;bonus=[];part=[];food=makeFood()}
+function tick(){if(full||paused)return;dir=next;var h={x:(snake[0].x+dir.x+W)%W,y:(snake[0].y+dir.y+H)%H};if(snake.some(function(s){return s.x==h.x&&s.y==h.y}))return;snake.unshift(h);var af=h.x==food.x&&h.y==food.y,ab=false;for(var i=bonus.length;i--;)if(bonus[i].x==h.x&&bonus[i].y==h.y){bonus.splice(i,1);ab=true}if(af||ab){if(ab)snake.unshift({x:h.x,y:h.y});burst(h.x*S+S/2,h.y*S+S/2,af?'#CEFF00':'#e55');if(af){food=makeFood();var nf=makeFood();if(nf&&Math.random()<.2)bonus.push(nf)}}if(!af&&!ab)snake.pop();if(snake.length>=W*H){full=true;flash=22}}
+function autoMove(){var h=snake[0],o=h.x*H+(h.x%2?H-1-h.y:h.y),t=(o+1)%(W*H),X=(t/H)|0,r=t%H,Y=(X%2?H-1-r:r),dx=(X-h.x+W)%W,dy=(Y-h.y+H)%H,d;if(dx==1)d={x:1,y:0};else if(dx==W-1)d={x:-1,y:0};else if(dy==1)d={x:0,y:1};else d={x:0,y:-1};var nx=(h.x+d.x+W)%W,ny=(h.y+d.y+H)%H,hit=false;for(var i=0;i<snake.length;i++)if(snake[i].x==nx&&snake[i].y==ny){hit=true;break}if(hit){var cand=[[1,0],[-1,0],[0,1],[0,-1]],ok=null;for(var j=0;j<cand.length;j++){var c=cand[j],xx=(h.x+c[0]+W)%W,yy=(h.y+c[1]+H)%H,coll=false;for(var k=0;k<snake.length;k++)if(snake[k].x==xx&&snake[k].y==yy){coll=true;break}if(!coll){ok={x:c[0],y:c[1]};break}}if(ok)next=ok}else next=d}
+var last=0;
+function frame(){tm++;var dt=Date.now()-last;last=Date.now();if(!paused){var acc=dt;while(acc>=spd&&!full){acc-=spd;autoMove();tick()}if(full){flash--;if(flash<=0)reset()}}render()}
+function render(){
+  x.fillStyle='rgba(0,0,0,0.10)';x.fillRect(0,0,540,360);
+  for(var i=part.length;i--;){var p=part[i];p.x+=p.vx;p.y+=p.vy;p.life--;if(p.life<=0)part.splice(i,1);else{x.globalAlpha=p.life/18;x.fillStyle=p.col;x.fillRect(p.x-1,p.y-1,2,2)}}
+  x.globalAlpha=1;
+  var fp=14+Math.sin(tm/100)*3;x.fillStyle='rgba(206,255,0,0.25)';x.fillRect(food.x*S+(S-fp)/2,food.y*S+(S-fp)/2,fp,fp);x.fillStyle='#CEFF00';x.fillRect(food.x*S+2,food.y*S+2,S-4,S-4);
+  for(var i=bonus.length;i--;){var b=bonus[i],bp=12+Math.sin(tm/80)*2;x.fillStyle='rgba(229,85,85,0.3)';x.fillRect(b.x*S+(S-bp)/2,b.y*S+(S-bp)/2,bp,bp);x.fillStyle='#e55';x.fillRect(b.x*S+3,b.y*S+3,S-6,S-6)}
+  for(var i=snake.length-1;i>=0;i--){var s=snake[i],h=(theme+tm*1.2-i*6)%360;x.fillStyle=hsl(h,90,55);x.fillRect(s.x*S,s.y*S,S,S)}
+  var hh=(theme+tm*1.2)%360;x.fillStyle=hsl(hh,95,72);x.fillRect(snake[0].x*S+2,snake[0].y*S+2,S-4,S-4);
+  if(full&&flash>0){x.globalAlpha=Math.min(1,flash/10);x.fillStyle='#fff';x.fillRect(0,0,540,360);x.globalAlpha=1}
+}
+document.onkeydown=function(e){e=e||window.event;if(e.keyCode==27){window.close();return false}if(e.keyCode==32)paused=!paused;var k=String.fromCharCode(e.keyCode).toLowerCase();if(k=='q')spd=wspd=Math.min(200,spd+10);if(k=='e')spd=wspd=Math.max(12,spd-10)};
+reset();last=Date.now();setInterval(frame,25);
+</script></body></html>
