@@ -20,7 +20,7 @@
 | 文件 | 说明 | 运行方式 |
 |---|---|---|
 | `snake.hta` | 主版本，HTA（IE9 引擎） | 双击即玩，零依赖 |
-| `snake.show.hta` | 观赏屏保版，HTA（540×360，AI 自动循环） | 双击即玩，满盘闪烁后重置 |
+| `snake.show.hta` | 观赏屏保版，HTA（540×360，AI 追食漫游） | 双击即玩，撞墙/自撞爆粒子后重置 |
 | `snake.jpg` | 多语言文件：一张正常 JPEG 图片 + 尾部藏 ZIP | 直接看是图片；把后缀改为 `.zip` 解压得到 snake.hta + readme |
 | `snake.ico` | 多语言图标：正常 ICO 图标 + 尾部藏 ZIP | 同上，`.zip` 解压即得 |
 | `snake-exe/SnakeGame.exe` | .NET Framework 4.8 WinForms 单文件 EXE | 双击即玩，无需安装运行时（Win10/11 自带 4.8），仅 122KB |
